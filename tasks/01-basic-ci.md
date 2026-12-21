@@ -44,3 +44,17 @@ push и pull request.
 1. Чем `uses:` отличается от `run:`?
 2. Кто предоставляет виртуальную машину, где выполняется job? Какая на ней ОС?
 3. Что произойдёт, если открыть Pull Request в свой же репозиторий?
+
+## Отчёт
+
+[Первый запуск](https://github.com/qosmioo/cicd-lab-sanin/actions/runs/50883091888) прошёл. Поменял в тесте ожидаемый результат с 5 на 6, [получил падение](https://github.com/qosmioo/cicd-lab-sanin/actions/runs/50883179691).
+
+```text
+FAILED app/tests/test_calculator.py::test_add - assert 5 == 6
+```
+
+Вернул 5, [тесты снова прошли](https://github.com/qosmioo/cicd-lab-sanin/actions/runs/50883343213).
+
+Через `uses` подключил готовые действия для скачивания репозитория и настройки Python. Через `run` запустил команды для установки зависимостей и тестов. Машину с Ubuntu выдаёт GitHub на время выполнения job.
+
+Если открыть PR из своей ветки, сработает `pull_request`. После мержа в `main` будет ещё один запуск по `push`.

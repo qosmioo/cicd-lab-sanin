@@ -46,3 +46,15 @@
    Что из этого у вас получилось?
 2. Что такое секреты окружения и чем они лучше секретов репозитория?
 3. Как сделать так, чтобы production деплоился только по тегам `v*`, а не по push в main?
+
+## Отчёт
+
+Запустил [деплой](https://github.com/qosmioo/cicd-lab-sanin/actions/runs/50885247515) для `993a1aa`. Тесты и staging прошли, дальше пайплайн остановился.
+
+![Production ждёт подтверждения](images/production-waiting.png)
+
+После подтверждения прошёл и третий job. Коммит появился в [истории production](https://github.com/qosmioo/cicd-lab-sanin/deployments/activity_log?environment=production). Сам деплой по заданию имитируется через `echo`.
+
+Получился continuous delivery. Решение о выкладке принимаю я. При continuous deployment после успешных проверок всё уехало бы автоматически.
+
+Секреты production доступны только job с этим окружением после прохождения его правил. Например, ключ от прода не нужен тестам и staging. Если выкатывать только релизы, добавлю триггер `push.tags: ['v*']` и условие `if: startsWith(github.ref, 'refs/tags/v')` для production, чтобы и вручную нельзя было выкатить ветку.

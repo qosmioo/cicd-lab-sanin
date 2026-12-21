@@ -44,3 +44,25 @@
    (подсказка: см. вопрос 1 из задания 00)
 2. По какому ключу инвалидируется pip-кэш?
 3. Чем артефакт отличается от кэша? Что из них для данных, а что для скорости?
+
+## Отчёт
+
+Скачал `app-package` из [первой сборки](https://github.com/qosmioo/cicd-lab-sanin/actions/runs/50884833061) и посмотрел, что внутри.
+
+```console
+$ tar tzf app.tar.gz
+app/
+app/requirements.txt
+app/app.py
+app/tests/
+app/tests/test_calculator.py
+app/Dockerfile
+app/calculator.py
+pytest.ini
+```
+
+В `test` нет checkout. Распаковал этот архив и получил `5 passed`. Без `pytest.ini` потерялся бы путь до модуля калькулятора, как в задании 00.
+
+Сравнил Install dependencies в `build`. В первый раз вышло 4 с, [во второй](https://github.com/qosmioo/cicd-lab-sanin/actions/runs/50884994258) те же 4 с, хотя в логе есть `Cache restored from key`. Посмотрел ещё три запуска, вышло [2 с](https://github.com/qosmioo/cicd-lab-sanin/actions/runs/50885157199), [3 с](https://github.com/qosmioo/cicd-lab-sanin/actions/runs/50885187099) и [3 с](https://github.com/qosmioo/cicd-lab-sanin/actions/runs/50885239404).
+
+В ключ входят ОС, архитектура, версия Python, менеджер пакетов и хэш `app/requirements.txt`. Если поменять зависимости, поменяется и ключ. Кэш экономит время на скачивании пакетов. Без него сборка пройдёт, а вот без артефакта второй job нечего будет тестировать.

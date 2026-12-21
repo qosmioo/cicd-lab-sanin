@@ -81,3 +81,24 @@
 ```bash
 cd jenkins && docker compose down   # остановить Jenkins после работы
 ```
+
+## Отчёт
+
+Запустил [Jenkinsfile](../jenkins/Jenkinsfile) из `main` на коммите `e0c2654`. В первой сборке прошли все три стадии. Из лога убрал установку зависимостей и служебные строки Jenkins.
+
+```text
+rootdir: /var/jenkins_home/workspace/cicd-lab
+----- generated xml file: /var/jenkins_home/workspace/cicd-lab/report.xml ------
+============================== 5 passed in 0.01s ===============================
+Deploy to production
+Pipeline completed successfully
+Finished: SUCCESS
+```
+
+В Test Result у всех пяти тестов статус PASSED. Отчёт JUnit сохраняю в `always`, чтобы и при падении можно было посмотреть, на каком тесте всё сломалось.
+
+![Сборка 1 в Blue Ocean](images/blue-ocean.png)
+
+Плагины ставятся при сборке образа через `jenkins-plugin-cli`, а пользователя создаёт `init.groovy` при старте. Шаги выполнялись в контейнере Jenkins. Для обычного Pipeline from SCM добавил проверку `GIT_BRANCH`, т.к. Git отдал `origin/main`, а условие `branch 'main'` рассчитано на Multibranch Pipeline.
+
+В declarative pipeline я описываю стадии, условия и действия после сборки. В scripted сам задаю ход выполнения кодом на Groovy. Со своим Jenkins можно выбрать окружение и дать ему доступ к внутренним сервисам. Обновлять плагины и следить за ресурсами раннеров тоже приходится самому.

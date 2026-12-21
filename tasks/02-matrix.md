@@ -34,3 +34,24 @@
 1. Сколько минут Actions потратит один такой запуск? (сумма по всем job'ам)
 2. Зачем нужен `fail-fast: false`, если он замедляет обнаружение ошибки?
 3. Как добавить в матрицу исключение — например, не гонять Python 3.10 на Windows?
+
+## Отчёт
+
+В [первом запуске](https://github.com/qosmioo/cicd-lab-sanin/actions/runs/50883442859) глянул `rootdir` у Python 3.12.
+
+```text
+Windows   D:\a\cicd-lab-sanin\cicd-lab-sanin
+Ubuntu    /home/runner/work/cicd-lab-sanin/cicd-lab-sanin
+```
+
+Все три job на `macos-latest` долго висели в очереди. Добавил выбор раннера при ручном запуске, [прогнал на macos-15-intel](https://github.com/qosmioo/cicd-lab-sanin/actions/runs/50885205279). Прошли 9 из 9. Сложил длительность всех job, получилось 225 секунд, т.е. 3 минуты 45 секунд работы раннеров. Часть выполнялась параллельно. На push с изменениями приложения, pytest.ini или самой матрицы оставил `macos-latest`.
+
+[Включил fail-fast и снова поставил 6 вместо 5](https://github.com/qosmioo/cicd-lab-sanin/actions/runs/50884209189). Упал Ubuntu с Python 3.11, остальные восемь отменились. Получается, по такому запуску я даже не могу сказать, воспроизводится ли ошибка на Windows. Вернул `false` и поправил тест.
+
+Чтобы исключить одну комбинацию, достаточно добавить в `matrix`:
+
+```yaml
+exclude:
+  - os: windows-latest
+    python-version: "3.10"
+```

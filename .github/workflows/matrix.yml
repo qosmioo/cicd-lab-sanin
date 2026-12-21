@@ -1,6 +1,18 @@
 name: Matrix
 
-on: push
+on:
+  push:
+    paths:
+      - 'app/**'
+      - 'pytest.ini'
+      - '.github/workflows/matrix.yml'
+  workflow_dispatch:
+    inputs:
+      macos:
+        description: macOS runner
+        type: choice
+        options: [macos-latest, macos-15, macos-15-intel]
+        default: macos-latest
 
 permissions:
   contents: read
@@ -11,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, "${{ inputs.macos || 'macos-latest' }}", windows-latest]
         python-version: ['3.10', '3.11', '3.12']
     runs-on: ${{ matrix.os }}
     steps:

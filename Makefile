@@ -19,4 +19,4 @@ docker-run:     ## Запустить приложение в Docker
 	docker run --rm -p 5000:5000 calc-app
 
 act:            ## Прогнать GitHub Actions локально
-	act push -W .github/workflows/01-basic-ci.yml
+	act push -W .github/workflows/ci.yml
